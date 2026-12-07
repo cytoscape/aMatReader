@@ -9,10 +9,10 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.ws.rs.Path;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 
 import org.cytoscape.aMatReader.internal.CyActivator;
 import org.cytoscape.aMatReader.internal.ResourceManager;
@@ -34,9 +34,9 @@ import org.cytoscape.work.TaskIterator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(tags = { "Apps: aMatReader" })
+@Tag(name = "Apps: aMatReader")
 @Path("/aMatReader/v1/")
 public class AMatReaderResourceImpl implements AMatReaderResource {
 

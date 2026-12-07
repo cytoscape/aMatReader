@@ -1,6 +1,6 @@
 package org.cytoscape.aMatReader.internal.rest;
 
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response;
 
 import org.cytoscape.aMatReader.internal.rest.AMatReaderResource.AMatReaderResponse;
 import org.cytoscape.ci.model.CIResponse;
