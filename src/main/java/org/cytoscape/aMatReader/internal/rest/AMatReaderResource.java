@@ -2,29 +2,31 @@ package org.cytoscape.aMatReader.internal.rest;
 
 import java.util.ArrayList;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import org.cytoscape.ci.model.CIError;
 import org.cytoscape.ci.model.CIResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Api(tags = { "Apps: aMatReader" })
+@Tag(name = "Apps: aMatReader")
 @Path("/aMatReader/v1/")
 public interface AMatReaderResource {
 
@@ -43,7 +45,7 @@ public interface AMatReaderResource {
 	static final Logger logger = LoggerFactory.getLogger(AMatReaderResource.class);
 	final static String resourceErrorRoot = "urn:cytoscape:ci:aMatReader-app:v1";
 
-	@ApiModel(value = "aMatReader Response", description = "aMatReader new/updated nodes in Cytoscape", parent = CIResponse.class)
+	@Schema(title = "aMatReader Response", description = "aMatReader new/updated nodes in Cytoscape")
 
 	public static class AMatReaderResponse extends CIResponse<AMatReaderResult> {
 		public AMatReaderResponse(Long suid, int newEdges, int updatedEdges) {
@@ -61,34 +63,34 @@ public interface AMatReaderResource {
 	@GET
 	@Produces(MediaType.APPLICATION_JSON)
 	@Path("predictParameters")
-	@ApiOperation(value = "Peek at a file to determine if row/column names exist, columns have prefixes.", notes = PREDICT_NOTES, response = Response.class)
+	@Operation(summary = "Peek at a file to determine if row/column names exist, columns have prefixes.", description = PREDICT_NOTES, responses = { @ApiResponse(responseCode = "200", description = "Success") })
 	@ApiResponses(value = {
-			@ApiResponse(code = 400, message = "Invalid or nonexistant file", response = CIResponse.class) })
+			@ApiResponse(responseCode = "400", description = "Invalid or nonexistant file", content = @Content(schema = @Schema(implementation = CIResponse.class))) })
 	public abstract Response aMatReaderPredict(
-			@ApiParam(value = "Adjacency matrix file path", required = true, defaultValue="/path/to/matrix.adj") @QueryParam("path") String path);
+			@Parameter(description = "Adjacency matrix file path", required = true, schema = @Schema(defaultValue = "/path/to/matrix.adj")) @QueryParam("path") String path);
 
 	@POST
 	@Produces(MediaType.APPLICATION_JSON)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Path("import")
-	@ApiOperation(value = "Import a new network from adjacency matrix file(s)", notes = IMPORT_NOTES
-			+ GENERIC_SWAGGER_NOTES, response = AMatReaderResponse.class)
+	@Operation(summary = "Import a new network from adjacency matrix file(s)", description = IMPORT_NOTES
+			+ GENERIC_SWAGGER_NOTES, responses = { @ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = AMatReaderResponse.class))) })
 	@ApiResponses(value = {
-			@ApiResponse(code = 400, message = "Invalid or nonexistant file", response = CIResponse.class),
-			@ApiResponse(code = 401, message = "Invalid parameters", response = CIResponse.class), })
+			@ApiResponse(responseCode = "400", description = "Invalid or nonexistant file", content = @Content(schema = @Schema(implementation = CIResponse.class))),
+			@ApiResponse(responseCode = "401", description = "Invalid parameters", content = @Content(schema = @Schema(implementation = CIResponse.class))), })
 	public abstract Response aMatReader(
-			@ApiParam(value = "Adjacency matrix import parameters", required = true) AMatReaderParameters aMatReaderParameters);
+			@RequestBody(description = "Adjacency matrix import parameters", required = true) AMatReaderParameters aMatReaderParameters);
 
 	@POST
 	@Produces(MediaType.APPLICATION_JSON)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Path("extend/{networkSUID}")
-	@ApiOperation(value = "Add an edge attribute column to an existing network from adjacency matrix file(s)", notes = EXTEND_NOTES
-			+ GENERIC_SWAGGER_NOTES, response = AMatReaderResponse.class)
+	@Operation(summary = "Add an edge attribute column to an existing network from adjacency matrix file(s)", description = EXTEND_NOTES
+			+ GENERIC_SWAGGER_NOTES, responses = { @ApiResponse(responseCode = "200", description = "Success", content = @Content(schema = @Schema(implementation = AMatReaderResponse.class))) })
 	@ApiResponses(value = {
-			@ApiResponse(code = 400, message = "Invalid or nonexistant file", response = CIResponse.class),
-			@ApiResponse(code = 401, message = "Invalid parameters", response = CIResponse.class), })
+			@ApiResponse(responseCode = "400", description = "Invalid or nonexistant file", content = @Content(schema = @Schema(implementation = CIResponse.class))),
+			@ApiResponse(responseCode = "401", description = "Invalid parameters", content = @Content(schema = @Schema(implementation = CIResponse.class))), })
 	public abstract Response aMatReaderExtend(
-			@ApiParam(value = "Network SUID to extend") @PathParam("networkSUID") long networkSUID,
-			@ApiParam(value = "Adjacency matrix import parameters", required = true) AMatReaderParameters aMatReaderParameters);
+			@Parameter(description = "Network SUID to extend") @PathParam("networkSUID") long networkSUID,
+			@RequestBody(description = "Adjacency matrix import parameters", required = true) AMatReaderParameters aMatReaderParameters);
 }
