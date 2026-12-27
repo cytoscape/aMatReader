@@ -66,8 +66,17 @@ public class MatrixParser {
 		return edgeMap;
 	}
 
-	private void readColumnNames(String[] names) {
-		for (int start = parameters.hasRowNames ? 1 : 0; start < names.length; start++) {
+	/**
+	 * Whether the header has a cell above the row names. Tables written by R's
+	 * write.table do not: their header is one cell shorter than the rows. A row
+	 * that is only longer because it ends with a delimiter does not count.
+	 */
+	private static boolean hasCornerCell(String[] header, String[] firstRow) {
+		return header[0].isEmpty() || firstRow.length != header.length + 1 || firstRow[firstRow.length - 1].isEmpty();
+	}
+
+	private void readColumnNames(String[] names, boolean skipFirst) {
+		for (int start = skipFirst ? 1 : 0; start < names.length; start++) {
 			if (!names[start].isEmpty()) {
 				String name = names[start];
 				if (name.startsWith(parameters.columnPrefix)) {
@@ -94,6 +103,7 @@ public class MatrixParser {
 		String[] row;
 		int rowNumber = 0;
 		boolean pastColumnLine = !parameters.hasColumnNames;
+		String[] header = null;
 		while ((row = readRow(reader, parameters.delimiter)) != null) {
 
 			// comment line or empty line
@@ -102,12 +112,19 @@ public class MatrixParser {
 			}
 			// column names line
 			if (!pastColumnLine) {
-				readColumnNames(row);
-				if (!parameters.hasRowNames) {
+				if (parameters.hasRowNames) {
+					// the first row tells whether the header has a corner cell
+					header = row;
+				} else {
+					readColumnNames(row, false);
 					rowNames = columnNames;
 				}
 				pastColumnLine = true;
 				continue;
+			}
+			if (header != null) {
+				readColumnNames(header, hasCornerCell(header, row));
+				header = null;
 			}
 			String name = "";
 			if (parameters.hasRowNames) {
@@ -130,6 +147,9 @@ public class MatrixParser {
 
 			parseRow(rowNumber, row, parameters.undirected);
 			rowNumber++;
+		}
+		if (header != null) {
+			readColumnNames(header, true);
 		}
 		return true;
 	}
@@ -221,7 +241,7 @@ public class MatrixParser {
 			if (!secondRow[0].isEmpty() && getValue(secondRow[0]) == null)
 				prediction.hasRowNames = true;
 
-			if (prediction.hasRowNames)
+			if (prediction.hasRowNames && hasCornerCell(firstRow, secondRow))
 				firstRow = Arrays.copyOfRange(firstRow, 1, firstRow.length);
 
 			PrefixedVector pv = new PrefixedVector(firstRow);
